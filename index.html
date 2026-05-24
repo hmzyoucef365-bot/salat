@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>مفكرة العبادات | مواقيت الصلاة وتتبع الأذكار</title>
+    <!-- Font Awesome Icons (v6 Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Tajawal (نظيف وعصري) -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f4f7fb;  /* خلفية رمادية فاتحة جداً */
+            color: #1e2a3e;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px 0;
+        }
+        .header h1 {
+            font-weight: 700;
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1f4870, #2a6f5c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .header p {
+            color: #4b6e8a;
+            font-weight: 500;
+        }
+        .date-badge {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        /* prayer section */
+        .prayer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+        .prayer-card {
+            background: white;
+            border-radius: 28px;
+            padding: 18px 12px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03), 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+            border: 1px solid #eaf0f5;
+        }
+        .prayer-card.highlight {
+            background: #eaf9f2;
+            border-right: 5px solid #2c8f6e;
+            box-shadow: 0 12px 22px rgba(44, 143, 110, 0.08);
+            transform: scale(1.01);
+        }
+        .prayer-name {
+            font-weight: 800;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: #1f3b4c;
+        }
+        .prayer-time {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1e5a4c;
+            letter-spacing: 1px;
+        }
+        .remaining-badge {
+            background: #eef2f7;
+            margin-top: 12px;
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            color: #2c5f7a;
+        }
+        .next-prayer-banner {
+            background: #1e3b4a;
+            color: white;
+            border-radius: 44px;
+            padding: 12px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .timer-countdown {
+            background: #2f6e5c;
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-family: monospace;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .sound-toggle {
+            background: #fff0e0;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: 0.2s;
+        }
+        .sound-toggle i {
+            margin-left: 8px;
+        }
+        .sound-toggle.muted {
+            background: #dddcd9;
+            color: #5a5a5a;
+        }
+
+        /* habit tracker section */
+        .habit-section {
+            background: white;
+            border-radius: 32px;
+            padding: 25px 20px;
+            margin-top: 20px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+            border: 1px solid #eef3f8;
+        }
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1f4870;
+        }
+        .progress-area {
+            background: #eef2f6;
+            border-radius: 60px;
+            height: 14px;
+            margin: 20px 0 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #2c8f6e, #4ebf92);
+            border-radius: 60px;
+            transition: width 0.3s ease;
+        }
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        .habit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin: 25px 0 20px;
+        }
+        .habit-item {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: #fafdfe;
+            padding: 12px 18px;
+            border-radius: 28px;
+            border: 1px solid #e5edf2;
+            transition: 0.1s;
+        }
+        .habit-item label {
+            font-weight: 500;
+            flex: 1;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .habit-check {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #2c8f6e;
+            transform: scale(1.1);
+        }
+        .reset-btn {
+            background: #f1f3f7;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #2c5f6e;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .reset-btn:hover {
+            background: #e2e8f0;
+        }
+        .encourage-msg {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #2a6f5c;
+            background: #e2f3ed;
+            padding: 8px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            font-size: 0.75rem;
+            color: #7d95aa;
+        }
+        @media (max-width: 700px) {
+            .prayer-time { font-size: 1.2rem; }
+            .prayer-name { font-size: 1rem; }
+            .timer-countdown { font-size: 1rem; }
+        }
+        .click-to-enable {
+            background: #fff6e0;
+            border-radius: 60px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-mosque"></i> مفكرة العبادات</h1>
+        <p>تتبع صلواتك وأذكارك مع الأذان التلقائي</p>
+        <div class="date-badge" id="currentDate"></div>
+    </div>
+
+    <!-- قسم التحكم بالصوت والتنبيه -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 15px;">
+        <button id="soundToggleBtn" class="sound-toggle"><i class="fas fa-volume-up"></i> التنبيهات مفعلة</button>
+        <div id="audioPermissionHint" class="click-to-enable"><i class="fas fa-info-circle"></i> اضغط في أي مكان لتفعيل الأذان تلقائياً</div>
+    </div>
+
+    <!-- مواقيت الصلاة -->
+    <div class="prayer-grid" id="prayerCardsContainer"></div>
+    
+    <!-- العداد التنازلي للصلاة القادمة -->
+    <div class="next-prayer-banner" id="nextPrayerBanner">
+        <span><i class="fas fa-hourglass-half"></i> الصلاة القادمة:</span>
+        <span id="nextPrayerName">--</span>
+        <span class="timer-countdown" id="countdownTimer">-- : -- : --</span>
+    </div>
+
+    <!-- جدول تتبع العبادات -->
+    <div class="habit-section">
+        <div class="section-title">
+            <i class="fas fa-check-circle" style="color:#2c8f6e;"></i> 
+            <span>مهام اليوم الروحانية</span>
+        </div>
+        <div class="progress-area">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-stats">
+            <span>تقدمك اليوم</span>
+            <span id="progressPercent">0%</span>
+        </div>
+        <div id="habitListContainer" class="habit-list"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <button id="resetHabitsBtn" class="reset-btn"><i class="fas fa-sync-alt"></i> تصفير الجدول لليوم الجديد</button>
+            <small style="color:#6c8fae;"><i class="fas fa-save"></i> حفظ تلقائي في المتصفح</small>
+        </div>
+        <div id="encourageMsg" class="encourage-msg"></div>
+    </div>
+    <footer>🕌 أوقات الصلاة حسب موقعك | الأذان يُشغّل تلقائياً عند دخول الوقت (بعد تفعيل الصوت بالنقر)</footer>
+</div>
+
+<script>
+    // ------------------- عناصر DOM -------------------
+    const prayerContainer = document.getElementById('prayerCardsContainer');
+    const nextPrayerNameSpan = document.getElementById('nextPrayerName');
+    const countdownTimerSpan = document.getElementById('countdownTimer');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const progressFill = document.getElementById('progressFill');
+    const progressPercentSpan = document.getElementById('progressPercent');
+    const habitListContainer = document.getElementById('habitListContainer');
+    const resetHabitsBtn = document.getElementById('resetHabitsBtn');
+    const encourageMsgDiv = document.getElementById('encourageMsg');
+    const audioPermissionHint = document.getElementById('audioPermissionHint');
+    
+    // ------------------- متغيرات عامة -------------------
+    let prayerTimes = null;     // سيخزن أوقات الصلاة (مواعيد كائن Date)
+    let prayerNames = ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+    let prayerKeys = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    let nextPrayerIndex = -1;
+    let audioAllowed = false;    // هل سُمح بتشغيل الصوت بعد تفاعل المستخدم؟
+    let soundMuted = false;      // كتم يدوي من المستخدم
+    let lastPlayedForPrayer = {};  // منع تكرار الأذان لنفس الصلاة {prayerKey: boolean}
+    let currentDateStr = '';     // التاريخ YYYY-MM-DD لمقارنة اليوم
+    let habitsData = {};          // { taskId: bool }
+    let habitTasks = [
+        { id: 'prayer_fajr', label: '✅ صلاة الفجر في وقتها' },
+        { id: 'prayer_dhuhr', label: '✅ صلاة الظهر في وقتها' },
+        { id: 'prayer_asr', label: '✅ صلاة العصر في وقتها' },
+        { id: 'prayer_maghrib', label: '✅ صلاة المغرب في وقتها' },
+        { id: 'prayer_isha', label: '✅ صلاة العشاء في وقتها' },
+        { id: 'wird', label: '📖 قراءة الورد اليومي (جزء أو ورد)' },
+        { id: 'adkar', label: '🌿 أذكار الصباح والمساء' },
+        { id: 'istighfar', label: '🤲 الاستغفار والذكر (100 مرة)' }
+    ];
+    
+    // صوت الأذان (رابط mp3 موثوق وسريع)
+    const adhanAudio = new Audio('https://www.islamcan.com/audio/adhan/adhan.mp3');
+    adhanAudio.preload = 'auto';
+    
+    // ------------------- التواريخ والجيو-------------------
+    function getTodayDateKey() {
+        const today = new Date();
+        return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    }
+    
+    function updateDateDisplay() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').innerText = now.toLocaleDateString('ar-EG', options);
+        currentDateStr = getTodayDateKey();
+    }
+    
+    // ---------- LocalStorage لجدول العادات ----------
+    function loadHabits() {
+        const stored = localStorage.getItem(`habits_${currentDateStr}`);
+        if (stored) {
+            habitsData = JSON.parse(stored);
+        } else {
+            // يوم جديد: تهيئة كل المهام على false
+            habitsData = {};
+            habitTasks.forEach(task => { habitsData[task.id] = false; });
+        }
+        renderHabitList();
+        updateProgressAndMessage();
+    }
+    
+    function saveHabits() {
+        localStorage.setItem(`habits_${currentDateStr}`, JSON.stringify(habitsData));
+        updateProgressAndMessage();
+    }
+    
+    function renderHabitList() {
+        habitListContainer.innerHTML = '';
+        habitTasks.forEach(task => {
+            const checked = habitsData[task.id] === true;
+            const div = document.createElement('div');
+            div.className = 'habit-item';
+            div.innerHTML = `
+                <input type="checkbox" class="habit-check" id="${task.id}" ${checked ? 'checked' : ''}>
+                <label for="${task.id}">${task.label}</label>
+            `;
+            const chk = div.querySelector('.habit-check');
+            chk.addEventListener('change', (e) => {
+                habitsData[task.id] = e.target.checked;
+                saveHabits();
+            });
+            habitListContainer.appendChild(div);
+        });
+    }
+    
+    function updateProgressAndMessage() {
+        let total = habitTasks.length;
+        let completed = 0;
+        for (let task of habitTasks) {
+            if (habitsData[task.id]) completed++;
+        }
+        let percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+        progressFill.style.width = `${percent}%`;
+        progressPercentSpan.innerText = `${percent}%`;
+        if (percent === 100) {
+            encourageMsgDiv.innerHTML = '<i class="fas fa-star-of-life"></i> أحسنت! تقبل الله طاعتك وبارك في عمرك 🌙✨';
+        } else if (percent >= 70) {
+            encourageMsgDiv.innerHTML = '🌱 أنت على بركة الله، واصل إلى الإكمال!';
+        } else if (percent > 0) {
+            encourageMsgDiv.innerHTML = '💪 خطوة بخطوة، اجعل هذا اليوم مليئاً بالخير';
+        } else {
+            encourageMsgDiv.innerHTML = '🌟 حدد إنجازاتك اليومية وزد في حسناتك';
+        }
+    }
+    
+    function resetHabitsForNewDay() {
+        if (confirm('هل تريد تصفير جدول اليوم؟ ستفقد تقدم اليوم الحالي وتبدأ من جديد.')) {
+            habitsData = {};
+            habitTasks.forEach(task => { habitsData[task.id] = false; });
+            saveHabits();
+            renderHabitList();
+            updateProgressAndMessage();
+        }
+    }
+    
+    // ------------------- جلب مواقيت الصلاة (Aladhan API) -------------------
+    async function fetchPrayerTimesByCoords(lat, lng) {
+        const today = new Date();
+        const date = `${today.getDate()}-${today.getMonth()+1}-${today.getFullYear()}`;
+        const url = `https://api.aladhan.com/v1/timings/${date}?latitude=${lat}&longitude=${lng}&method=2`;
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.code === 200) {
+                return data.data.timings;
+            } else throw new Error('API error');
+        } catch(err) {
+            console.warn(err);
+            return null;
+        }
+    }
+    
+    async function fetchWithFallback() {
+        // أولاً محاولة تحديد الموقع الجغرافي
+        if (navigator.geolocation) {
+            try {
+                const position = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
+                });
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                const timings = await fetchPrayerTimesByCoords(lat, lng);
+                if (timings) return timings;
+            } catch(geoErr) {
+                console.warn("Geolocation error or timeout", geoErr);
+            }
+        }
+        // fallback: مدينة القاهرة (أو مكة)
+        const fallbackUrl = "https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=2";
+        const res = await fetch(fallbackUrl);
+        const data = await res.json();
+        if (data.code === 200) return data.data.timings;
+        else throw new Error("لا يمكن جلب المواقيت");
+    }
+    
+    // تحويل التوقيت النصي "hh:mm" إلى كائن Date لليوم الحالي
+    function stringToDate(timeStr) {
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        const now = new Date();
+        const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
+        return date;
+    }
+    
+    // تحديث واجهة مواقيت الصلاة واختيار الصلاة القادمة
+    function renderPrayers(timingsObj) {
+        if (!timingsObj) return;
+        const timesArray = prayerKeys.map(key => timingsObj[key]);
+        // إنشاء البطاقات
+        prayerContainer.innerHTML = '';
+        let now = new Date();
+        let upcomingIndex = -1;
+        let smallestDiff = Infinity;
+        for (let i = 0; i < prayerKeys.length; i++) {
+            const prayerTimeDate = stringToDate(timesArray[i]);
+            const diff = prayerTimeDate - now;
+            if (diff > 0 && diff < smallestDiff) {
+                smallestDiff = diff;
+                upcomingIndex = i;
+            }
+        }
+        // إذا لم نجد صلاة قادمة (كل الصلوات مضت) نعتبر أول صلاة الغد؟ نعرض لا يوجد لكن عموماً نشير إلى العشاء
+        if (upcomingIndex === -1 && timesArray.length) upcomingIndex = 0; // افتراضي لكن لن يحدث في وقت متأخر، أفضل إظهار لايوجد
+        nextPrayerIndex = upcomingIndex;
+        
+        for (let i = 0; i < prayerKeys.length; i++) {
+            const pName = prayerNames[i];
+            const pTime = timesArray[i];
+            const isNext = (i === upcomingIndex);
+            const card = document.createElement('div');
+            card.className = `prayer-card ${isNext ? 'highlight' : ''}`;
+            card.innerHTML = `
+                <div class="prayer-name">${pName}</div>
+                <div class="prayer-time">${pTime}</div>
+                ${isNext ? '<div class="remaining-badge"><i class="fas fa-bell"></i> القادمة</div>' : ''}
+            `;
+            prayerContainer.appendChild(card);
+        }
+        // تحديث اسم الصلاة القادمة
+        if (upcomingIndex !== -1 && prayerNames[upcomingIndex]) {
+            nextPrayerNameSpan.innerText = prayerNames[upcomingIndex];
+        } else {
+            nextPrayerNameSpan.innerText = "لا توجد صلاة اليوم";
+        }
+        // حفظ أوقات الصلاة كـ Date objects لمقارنة الأذان
+        const timeDates = {};
+        for (let i = 0; i < prayerKeys.length; i++) {
+            timeDates[prayerKeys[i]] = stringToDate(timesArray[i]);
+        }
+        return { timesArray, timeDates };
+    }
+    
+    // عداد تنازلي
+    let timerInterval = null;
+    function startCountdown(prayerTimesDates, currentTimingsObj) {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (!prayerTimesDates || nextPrayerIndex === -1) return;
+            const now = new Date();
+            const nextPrayerKey = prayerKeys[nextPrayerIndex];
+            const nextDate = prayerTimesDates[nextPrayerKey];
+            if (!nextDate) return;
+            let diffMs = nextDate - now;
+            if (diffMs <= 0) {
+                // حان وقت الصلاة القادمة، يجب إعادة حساب الصلاة القادمة
+                recomputeNextPrayerAndRender();
+                return;
+            }
+            const totalSeconds = Math.floor(diffMs / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            countdownTimerSpan.innerText = `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+        }, 1000);
+    }
+    
+    async function recomputeNextPrayerAndRender() {
+        // إعادة جلب التوقيتات الحالية (للتأكد من دقة العصر) أو إعادة حساب من نفس الكائن
+        if (prayerTimes && prayerTimes.timingsObj) {
+            const nowDate = new Date();
+            let minDiff = Infinity;
+            let newIndex = -1;
+            for (let i=0; i<prayerKeys.length; i++) {
+                const pk = prayerKeys[i];
+                const pDate = prayerTimes.timeDates[pk];
+                if (pDate && pDate > nowDate) {
+                    let diff = pDate - nowDate;
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        newIndex = i;
+                    }
+                }
+            }
+            if (newIndex !== -1 && newIndex !== nextPrayerIndex) {
+                nextPrayerIndex = newIndex;
+                nextPrayerNameSpan.innerText = prayerNames[nextPrayerIndex];
+                // إعادة عرض البطاقات لتحديد الـ highlight
+                renderPrayers(prayerTimes.timingsObj);
+            } else if (newIndex === -1 && nextPrayerIndex !== -1) {
+                // كل الصلوات انتهت لليوم
+                nextPrayerNameSpan.innerText = "انتهت صلوات اليوم";
+                countdownTimerSpan.innerText = "00:00:00";
+            }
+        }
+    }
+    
+    // مراقبة الأذان كل دقيقة (كل 5 ثوانٍ لضبط الوقت بدقة)
+    let azanWatcher = null;
+    function startAzanWatcher(prayerDates, timingsObj) {
+        if (azanWatcher) clearInterval(azanWatcher);
+        azanWatcher = setInterval(() => {
+            if (!audioAllowed || soundMuted) return; // لا صوت أو كتم
+            if (!prayerDates) return;
+            const now = new Date();
+            for (let i = 0; i < prayerKeys.length; i++) {
+                const key = prayerKeys[i];
+                if (key === 'Sunrise') continue; // لا نؤذن للشروق
+                const prayerTime = prayerDates[key];
+                if (!prayerTime) continue;
+                const diffSeconds = Math.abs(now - prayerTime) / 1000;
+                // إذا كان الوقت الحالي مطابقاً لدقيقة الصلاة (ضمن 45 ثانية) ولم يتم تشغيل الأذان لهذه الصلاة بعد
+                if (diffSeconds <= 50 && !lastPlayedForPrayer[key]) {
+                    if (audioAllowed && !soundMuted) {
+                        adhanAudio.play().catch(e => console.log("تشغيل الأذان تطلب تفاعل:", e));
+                        lastPlayedForPrayer[key] = true;
+                        // عرض إشعار بسيط
+                        console.log(`🔔 أذان ${prayerNames[i]} الآن`);
+                        // إضافة تأثير بسيط: تغيير لون البطاقة مؤقتاً (اختياري)
+                    }
+                } else if (diffSeconds > 70) {
+                    // إعادة ضبط العلامة إذا خرجنا عن نطاق الوقت (لكن لا نعيد إلا بعد تجاوز وقتها بـ 2 دقيقة)
+                    if (lastPlayedForPrayer[key] && now > new Date(prayerTime.getTime() + 120000)) {
+                        lastPlayedForPrayer[key] = false;
+                    }
+                }
+            }
+        }, 5000);
+    }
+    
+    // تهيئة الموقع بالكامل
+    async function initApp() {
+        updateDateDisplay();
+        loadHabits();
+        // جلب المواقيت
+        const timings = await fetchWithFallback();
+        if (timings) {
+            const { timesArray, timeDates } = renderPrayers(timings);
+            prayerTimes = { timingsObj: timings, timeDates: timeDates };
+            startCountdown(timeDates, timings);
+            startAzanWatcher(timeDates, timings);
+        } else {
+            prayerContainer.innerHTML = '<div style="grid-column:1/-1; text-align:center">عذراً، تعذر تحميل مواقيت الصلاة، تأكد من اتصالك بالإنترنت</div>';
+        }
+        
+        // إعادة تعيين lastPlayed كل منتصف ليل (اختياري)
+        setInterval(() => {
+            const nowDate = new Date();
+            if (nowDate.getHours() === 0 && nowDate.getMinutes() === 0) {
+                lastPlayedForPrayer = {};
+            }
+        }, 60000);
+    }
+    
+    // ----- تفعيل الصوت بعد أي تفاعل مستخدم (للتغلب على سياسة autoplay) -----
+    function enableAudioOnUserInteraction() {
+        if (!audioAllowed) {
+            audioAllowed = true;
+            audioPermissionHint.innerHTML = '<i class="fas fa-check-circle"></i> الأذان مفعل الآن (سيُشغّل عند دخول الوقت)';
+            audioPermissionHint.style.background = "#dff0e8";
+            // اختبار تشغيل صامت لفتح القناة الصوتية
+            const silentTest = new Audio();
+            silentTest.play().catch(()=>{});
+            console.log("التفاعل: تم تفعيل الصوت للموقع");
+        }
+    }
+    
+    // كتم الصوت
+    soundToggleBtn.addEventListener('click', () => {
+        soundMuted = !soundMuted;
+        if (soundMuted) {
+            soundToggleBtn.innerHTML = '<i class="fas fa-volume-mute"></i> التنبيهات مكتومة';
+            soundToggleBtn.classList.add('muted');
+        } else {
+            soundToggleBtn.innerHTML = '<i class="fas fa-volume-up"></i> التنبيهات مفعلة';
+            soundToggleBtn.classList.remove('muted');
+        }
+    });
+    
+    resetHabitsBtn.addEventListener('click', resetHabitsForNewDay);
+    
+    // تفعيل الصوت عند أول نقرة في أي مكان في الصفحة
+    document.body.addEventListener('click', () => {
+        enableAudioOnUserInteraction();
+    }, { once: false });
+    // كما يمكن تفعيل عن طريق زر لكن المستخدم سيضغط حتماً
+    
+    // بدء التطبيق
+    initApp();
+</script>
+</body>
+</html>
